@@ -1,33 +1,37 @@
-# Lesson 4.1.1 - Multitrack n-bit binary addition
-# Tracks 1 and 2 hold the operands, track 3 gets the sum.
-# q0: go to the rightmost symbol
-# q1: add the two bits (no carry)
-# q2: add the two bits plus a carry of 1
+# Lesson 4.1.1 - Programming Techniques: Multitrack
+# Create a TM (with Multitrack) that performs n-bit addition.
+# The first 2 tracks are the operands. The last track is the sum,
+# separated by + and = symbols.
 #
 # NOTE (Checklist step 4, John): copied from the slides as-is.
 # The slides are not consistent about the end columns: one slide uses
-# [B,+,B] at the left end and another uses [B,+,=]. Decide the input layout,
-# trace 1011 + 0110 by hand, and fix these two rules before testing.
+# [B, +, B] at the left end and another uses [B, +, =]. Decide the input layout,
+# trace 1011 + 0110 by hand, and fix those rules before testing.
 
 tracks: 3
 sigma: 0,1,+,=
 blank: B
 final: qf
 
-q0 [0,0,B] -> q0 [0,0,B] SR
-q0 [0,1,B] -> q0 [0,1,B] SR
-q0 [1,0,B] -> q0 [1,0,B] SR
-q0 [1,1,B] -> q0 [1,1,B] SR
-q0 [+,=,B] -> q1 [+,=,B] SL
+Purpose:
+q0 (start state) – got to the rightmost symbol
+q1 – adds the two symbols (without carry)
+q2 – adds the two symbols and the carry of 1
 
-q1 [0,0,B] -> q1 [0,0,0] SL
-q1 [0,1,B] -> q1 [0,1,1] SL
-q1 [1,0,B] -> q1 [1,0,1] SL
-q1 [1,1,B] -> q2 [1,1,0] SL
-q1 [B,+,B] -> qf [B,+,0] SR
+δ(q0, [0, 0, B]) = (q0, [0, 0, B], SR)
+δ(q0, [0, 1, B]) = (q0, [0, 1, B], SR)
+δ(q0, [1, 0, B]) = (q0, [1, 0, B], SR)
+δ(q0, [1, 1, B]) = (q0, [1, 1, B], SR)
+δ(q0, [+, =, B]) = (q1, [+, =, B], SL)
 
-q2 [0,0,B] -> q1 [0,0,1] SL
-q2 [0,1,B] -> q2 [0,1,0] SL
-q2 [1,0,B] -> q2 [1,0,0] SL
-q2 [1,1,B] -> q2 [1,1,1] SL
-q2 [B,+,B] -> qf [B,+,1] SR
+δ(q1, [0, 0, B]) = (q1, [0, 0, 0], SL)
+δ(q1, [0, 1, B]) = (q1, [0, 1, 1], SL)
+δ(q1, [1, 0, B]) = (q1, [1, 0, 1], SL)
+δ(q1, [1, 1, B]) = (q2, [1, 1, 0], SL)
+δ(q1, [B, +, B]) = (qf, [B, +, 0], SR)
+
+δ(q2, [0, 0, B]) = (q1, [0, 0, 1], SL)
+δ(q2, [0, 1, B]) = (q2, [0, 1, 0], SL)
+δ(q2, [1, 0, B]) = (q2, [1, 0, 0], SL)
+δ(q2, [1, 1, B]) = (q2, [1, 1, 1], SL)
+δ(q2, [B, +, B]) = (qf, [B, +, 1], SR)

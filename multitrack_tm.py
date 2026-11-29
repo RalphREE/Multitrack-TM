@@ -3,9 +3,21 @@
 Classes only. Running a machine on input happens outside the classes (main.py).
 
 Transition form (Lesson 4.1, Multiple Tracks):
-    delta(q, [X1, ..., Xk]) = (p, [Y1, ..., Yk], SD)
+    δ(q, [X1, ..., Xk]) = (p, [Y1, ..., Yk], SD)
 One head reads the whole column of k track symbols at once and shifts
 all tracks together: SL (shift left), SR (shift right) or S (stay).
+
+OUTPUT FORMAT - everything printed must look like the modules (Lesson 4.1.1):
+
+    Purpose:
+    q0 (start state) – got to the rightmost symbol
+    q1 – adds the two symbols (without carry)
+
+    q0 (start state) – got to the rightmost symbol
+    δ(q0, [0, 0, B]) = (q0, [0, 0, B], SR)
+    δ(q0, [+, =, B]) = (q1, [+, =, B], SL)
+
+Use formatDelta() for every δ line so both halves print the same way.
 """
 
 from copy import deepcopy
@@ -13,12 +25,22 @@ from copy import deepcopy
 MOVES = ("SL", "SR", "S")
 
 
+def formatDelta(state, read, nextState, write, move):
+    """One transition in module notation.
+
+    formatDelta('q0', ['0', '0', 'B'], 'q0', ['0', '0', 'B'], 'SR')
+    -> 'δ(q0, [0, 0, B]) = (q0, [0, 0, B], SR)'
+    """
+    return f"δ({state}, [{', '.join(read)}]) = ({nextState}, [{', '.join(write)}], {move})"
+
+
 class State:
     """A state and its row of the transition table."""
 
-    def __init__(self, name):
+    def __init__(self, name, purpose=""):
         # Owner: Ralph
         self.name = name
+        self.purpose = purpose   # e.g. 'adds the two symbols (without carry)'
         # {(X1, ..., Xk): [(nextState, (Y1, ..., Yk), move)]}
         self.next = {}
 
@@ -69,9 +91,32 @@ class MultiTrackTM:
     def checkTransitions(self):
         """Print an error for every transition that is not valid:
         wrong column length, symbol not in sigma + blank, move not in MOVES,
-        or next state not in q. Return True if all are valid."""
+        or next state not in q. Return True if all are valid.
+
+        Error lines quote the transition in module notation, e.g.
+            Error: δ(q0, [0, 2, B]) = (q0, [0, 2, B], SR) - '2' is not in sigma
+        """
         # Owner: Ralph
         # TODO
+        raise NotImplementedError
+
+    def showTransitions(self):
+        """Print the machine the way the modules write it: the Purpose list,
+        then each state's purpose line followed by its δ lines.
+
+            Purpose:
+            q0 (start state) – got to the rightmost symbol
+            q1 – adds the two symbols (without carry)
+            q2 – adds the two symbols and the carry of 1
+
+            q0 (start state) – got to the rightmost symbol
+            δ(q0, [0, 0, B]) = (q0, [0, 0, B], SR)
+            ...
+
+        Final states with no purpose and no moves are left out.
+        """
+        # Owner: Ralph
+        # TODO: use formatDelta for every δ line
         raise NotImplementedError
 
     def loadTape(self, trackStrings):
@@ -86,7 +131,14 @@ class MultiTrackTM:
         raise NotImplementedError
 
     def showTape(self):
-        """Print the k tracks stacked, with a marker under the head and the current state."""
+        """Print the k tracks stacked, one row per track, with the head
+        marker and current state under the head's column:
+
+            Track 1:  B  B  B  1  0  1  1  +  B  B
+            Track 2:  B  B  +  0  1  1  0  =  B  B
+            Track 3:  B  B  B  B  B  B  B  B  B  B
+                               ^ q0
+        """
         # Owner: Ralph
         # TODO
         raise NotImplementedError
@@ -96,12 +148,24 @@ class MultiTrackTM:
 
         inputString: tracks joined by '|', all the same length,
                      e.g. 'B1011+|+0110=|BBBBBB'
-        show:        print each step (state, column read, column written, move, tape)
+        show:        print each step: the δ line used (formatDelta), then showTape()
         maxSteps:    stop and reject if the machine runs this long
 
         Loop: read the column under the head -> delta -> write the column ->
         shift SL/SR/S -> add a blank cell if the head walks off either end ->
         accept on a final state, reject when there is no move.
+
+        With show=True the output reads like the modules, step by step:
+
+            Step 1: δ(q0, [1, 0, B]) = (q0, [1, 0, B], SR)
+            Track 1:  ...
+            Track 2:  ...
+            Track 3:  ...
+                          ^ q0
+
+        When it stops, print one of:
+            No move for δ(q1, [B, B, B]) - REJECTED
+            Reached final state qf - ACCEPTED
         """
         # Owner: John
         # TODO

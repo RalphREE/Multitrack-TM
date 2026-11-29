@@ -19,15 +19,34 @@ Input is one string per track, joined by `|`, all the same length, e.g. `B1011+|
 
 ## Machine file format
 
+Machine files use the same notation as the modules (Lesson 4.1.1), so a problem can be typed in as the slides write it:
+
 ```
 tracks: 3
 sigma: 0,1,+,=
 blank: B
 final: qf
-q0 [0,0,B] -> q0 [0,0,B] SR
+
+Purpose:
+q0 (start state) – got to the rightmost symbol
+q1 – adds the two symbols (without carry)
+
+δ(q0, [0, 0, B]) = (q0, [0, 0, B], SR)
 ```
 
-Moves: `SL` (shift left), `SR` (shift right), `S` (stay). The first state in a transition line is the start state.
+Moves: `SL` (shift left), `SR` (shift right), `S` (stay). `d(` works in place of `δ(` and `-` in place of `–`.
+
+## Output
+
+The program prints in module notation too: the Purpose list, each state's δ lines, and with step-by-step on, the δ line used at each step followed by the tracks stacked with the head marker.
+
+```
+Step 1: δ(q0, [1, 0, B]) = (q0, [1, 0, B], SR)
+Track 1:  B  B  B  1  0  1  1  +  B  B
+Track 2:  B  B  +  0  1  1  0  =  B  B
+Track 3:  B  B  B  B  B  B  B  B  B  B
+                      ^ q0
+```
 
 ## Team
 
