@@ -103,6 +103,6 @@ class MultiTrackTM:
         shift SL/SR/S -> add a blank cell if the head walks off either end ->
         accept on a final state, reject when there is no move.
         """
-        # Owner: Partner
+        # Owner: John
         # TODO
         raise NotImplementedError

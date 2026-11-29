@@ -24,13 +24,13 @@ def loadMachine(path):
     Steps: read the header lines (tracks, sigma, blank, final), create one State
     per state name, call setNext for every transition line, then build the TM.
     """
-    # Owner: Partner
+    # Owner: John
     # TODO
     raise NotImplementedError
 
 
 def main():
-    # Owner: Partner
+    # Owner: John
     if len(sys.argv) != 2:
         print("Usage: python main.py <machine file>")
         return

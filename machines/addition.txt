@@ -4,7 +4,7 @@
 # q1: add the two bits (no carry)
 # q2: add the two bits plus a carry of 1
 #
-# NOTE (Checklist step 4, Partner): copied from the slides as-is.
+# NOTE (Checklist step 4, John): copied from the slides as-is.
 # The slides are not consistent about the end columns: one slide uses
 # [B,+,B] at the left end and another uses [B,+,=]. Decide the input layout,
 # trace 1011 + 0110 by hand, and fix these two rules before testing.

@@ -5,8 +5,8 @@ Code Implementation of Multitrack TM (CMSC 141 Final Project, item XI).
 
 | File | What it holds | Owner |
 | --- | --- | --- |
-| `multitrack_tm.py` | `State` and `MultiTrackTM` classes | Ralph (State, setup, tape) · Partner (`deltaHat`) |
-| `main.py` | Builds a machine from a text file and runs it on input | Partner |
+| `multitrack_tm.py` | `State` and `MultiTrackTM` classes | Ralph (State, setup, tape) · John (`deltaHat`) |
+| `main.py` | Builds a machine from a text file and runs it on input | John |
 | `machines/` | Machine files, one per problem | Both |
 
 ## Run
@@ -28,3 +28,8 @@ q0 [0,0,B] -> q0 [0,0,B] SR
 ```
 
 Moves: `SL` (shift left), `SR` (shift right), `S` (stay). The first state in a transition line is the start state.
+
+## Team
+
+- Ralph Ryan Escabarte
+- John Matthew Fallarme ([@Matty05](https://github.com/Matty05))
