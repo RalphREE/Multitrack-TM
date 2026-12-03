@@ -86,7 +86,7 @@ class MultiTrackTM:
         self.tape = []         # list of k-tuples, one per cell
         self.head = 0          # index of the cell under the head
         self.tapeHead = None   # current State (spec names it tapeHead)
-        # TODO: call self.checkTransitions()
+        self.checkTransitions()
 
     def checkTransitions(self):
         """Print an error for every transition that is not valid:
@@ -143,11 +143,20 @@ class MultiTrackTM:
         # TODO
         raise NotImplementedError
 
+    def _parseInput(self, inputString):
+        trackStrings = inputString.split("|")
+        if len(trackStrings) != self.tracks:
+            raise ValueError(f"Expected {self.tracks} tracks, got {len(trackStrings)}.")
+        if len({len(track) for track in trackStrings}) != 1:
+            raise ValueError("All tracks must have the same length.")
+        return trackStrings
+
     def deltaHat(self, inputString, show=False, maxSteps=10000):
         """Run the machine. True = accept, False = reject.
 
         inputString: tracks joined by '|', all the same length,
-                     e.g. 'B1011+|+0110=|BBBBBB'
+                     e.g. 'B1011+|+0110=|BBBBBB'. Invalid track counts or lengths
+                     raise ValueError.
         show:        print each step: the δ line used (formatDelta), then showTape()
         maxSteps:    stop and reject if the machine runs this long
 
@@ -168,5 +177,6 @@ class MultiTrackTM:
             Reached final state qf - ACCEPTED
         """
         # Owner: John
-        # TODO
+        self.loadTape(self._parseInput(inputString))
+        # TODO: run the machine
         raise NotImplementedError
