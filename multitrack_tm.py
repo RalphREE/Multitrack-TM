@@ -51,8 +51,9 @@ class State:
         moves:   list of (State, [Y1, ..., Yk], 'SL' | 'SR' | 'S')
         """
         # Owner: Ralph
-        # TODO: store under tuple(symbols); store the written column as a tuple too
-        raise NotImplementedError
+        self.next[tuple(symbols)] = [
+            (nextState, tuple(write), move) for nextState, write, move in moves
+        ]
 
     def delta(self, symbols):
         """Return the list of moves for this column, or [] if there is none.
@@ -60,8 +61,7 @@ class State:
         Returns a list so NTM-style machines can reuse this class.
         """
         # Owner: Ralph
-        # TODO
-        raise NotImplementedError
+        return self.next.get(tuple(symbols), [])
 
     def __repr__(self):
         return f"State({self.name!r})"
@@ -86,7 +86,7 @@ class MultiTrackTM:
         self.tape = []         # list of k-tuples, one per cell
         self.head = 0          # index of the cell under the head
         self.tapeHead = None   # current State (spec names it tapeHead)
-        # TODO: call self.checkTransitions()
+        self.checkTransitions()
 
     def checkTransitions(self):
         """Print an error for every transition that is not valid:
@@ -97,8 +97,33 @@ class MultiTrackTM:
             Error: δ(q0, [0, 2, B]) = (q0, [0, 2, B], SR) - '2' is not in sigma
         """
         # Owner: Ralph
-        # TODO
-        raise NotImplementedError
+        symbols = set(self.sigma) | {self.blank}
+        names = {state.name for state in self.q}
+        valid = True
+
+        for name in self.f:
+            if name not in names:
+                print(f"Error: final state {name} is not in q")
+                valid = False
+
+        for state in self.q:
+            for read, moves in state.next.items():
+                for nextState, write, move in moves:
+                    line = formatDelta(state.name, read, nextState.name, write, move)
+                    problems = []
+                    if len(read) != self.tracks or len(write) != self.tracks:
+                        problems.append(f"needs {self.tracks} track symbols")
+                    for symbol in (*read, *write):
+                        if symbol not in symbols:
+                            problems.append(f"'{symbol}' is not in sigma")
+                    if move not in MOVES:
+                        problems.append(f"'{move}' is not a move (use SL, SR or S)")
+                    if nextState.name not in names:
+                        problems.append(f"{nextState.name} is not in q")
+                    for problem in dict.fromkeys(problems):   # each problem once
+                        print(f"Error: {line} - {problem}")
+                        valid = False
+        return valid
 
     def showTransitions(self):
         """Print the machine the way the modules write it: the Purpose list,
@@ -116,8 +141,25 @@ class MultiTrackTM:
         Final states with no purpose and no moves are left out.
         """
         # Owner: Ralph
-        # TODO: use formatDelta for every δ line
-        raise NotImplementedError
+        def purposeLine(state):
+            start = " (start state)" if state is self.q[0] else ""
+            return f"{state.name}{start} – {state.purpose}"
+
+        withPurpose = [state for state in self.q if state.purpose]
+        if withPurpose:
+            print("Purpose:")
+            for state in withPurpose:
+                print(purposeLine(state))
+
+        for state in self.q:
+            if not state.next:
+                continue
+            print()
+            if state.purpose:
+                print(purposeLine(state))
+            for read, moves in state.next.items():
+                for nextState, write, move in moves:
+                    print(formatDelta(state.name, read, nextState.name, write, move))
 
     def loadTape(self, trackStrings):
         """Put the input on the tape.
@@ -127,8 +169,11 @@ class MultiTrackTM:
         puts the head on the first input cell and tapeHead on q[0].
         """
         # Owner: Ralph
-        # TODO
-        raise NotImplementedError
+        blankColumn = (self.blank,) * self.tracks
+        cells = [tuple(column) for column in zip(*trackStrings)]
+        self.tape = [blankColumn] * 2 + cells + [blankColumn] * 2
+        self.head = 2
+        self.tapeHead = self.q[0]
 
     def showTape(self):
         """Print the k tracks stacked, one row per track, with the head
@@ -140,8 +185,13 @@ class MultiTrackTM:
                                ^ q0
         """
         # Owner: Ralph
-        # TODO
-        raise NotImplementedError
+        width = max(len(symbol) for column in self.tape for symbol in column)
+        for track in range(self.tracks):
+            cells = "".join(f"  {column[track]:<{width}}" for column in self.tape)
+            print(f"Track {track + 1}:{cells}")
+        label = len(f"Track {self.tracks}:")
+        stateName = self.tapeHead.name if self.tapeHead else "-"
+        print(" " * (label + self.head * (width + 2) + 2) + f"^ {stateName}")
 
     def deltaHat(self, inputString, show=False, maxSteps=10000):
         """Run the machine. True = accept, False = reject.
