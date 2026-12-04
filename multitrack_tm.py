@@ -86,7 +86,7 @@ class MultiTrackTM:
         self.tape = []         # list of k-tuples, one per cell
         self.head = 0          # index of the cell under the head
         self.tapeHead = None   # current State (spec names it tapeHead)
-        # TODO: call self.checkTransitions()
+        self.checkTransitions()
 
     def checkTransitions(self):
         """Print an error for every transition that is not valid:
@@ -143,30 +143,62 @@ class MultiTrackTM:
         # TODO
         raise NotImplementedError
 
+    def _parseInput(self, inputString):
+        trackStrings = [track.strip() for track in inputString.split("|")]
+        if len(trackStrings) != self.tracks:
+            raise ValueError(f"Expected {self.tracks} tracks, got {len(trackStrings)}.")
+        if len({len(track) for track in trackStrings}) != 1:
+            raise ValueError("All tracks must have the same length.")
+        allowedSymbols = set(self.sigma + [self.blank])
+        for trackNumber, track in enumerate(trackStrings, start=1):
+            for symbol in track:
+                if symbol not in allowedSymbols:
+                    raise ValueError(f"Invalid symbol {symbol!r} on track {trackNumber}.")
+        return trackStrings
+
     def deltaHat(self, inputString, show=False, maxSteps=10000):
-        """Run the machine. True = accept, False = reject.
+        """Run pipe-separated tracks, e.g. 'B1011+|+0110=|BBBBBB'.
 
-        inputString: tracks joined by '|', all the same length,
-                     e.g. 'B1011+|+0110=|BBBBBB'
-        show:        print each step: the δ line used (formatDelta), then showTape()
-        maxSteps:    stop and reject if the machine runs this long
-
-        Loop: read the column under the head -> delta -> write the column ->
-        shift SL/SR/S -> add a blank cell if the head walks off either end ->
-        accept on a final state, reject when there is no move.
-
-        With show=True the output reads like the modules, step by step:
-
-            Step 1: δ(q0, [1, 0, B]) = (q0, [1, 0, B], SR)
-            Track 1:  ...
-            Track 2:  ...
-            Track 3:  ...
-                          ^ q0
-
-        When it stops, print one of:
-            No move for δ(q1, [B, B, B]) - REJECTED
-            Reached final state qf - ACCEPTED
+        Return True on reaching a final state, even on the last allowed step.
+        Return False if no move exists or maxSteps is exhausted.
+        Invalid input raises ValueError. With show=True, print each transition
+        and the resulting tape. Print the reason for halting on every run.
         """
         # Owner: John
-        # TODO
-        raise NotImplementedError
+        self.loadTape(self._parseInput(inputString))
+        blankColumn = (self.blank,) * self.tracks
+        steps = 0
+
+        while self.tapeHead.name not in self.f:
+            if steps >= maxSteps:
+                print(f"Step limit reached ({maxSteps}) - REJECTED")
+                return False
+
+            state = self.tapeHead
+            read = self.tape[self.head]
+            moves = state.delta(read)
+            if not moves:
+                print(f"No move for δ({state.name}, [{', '.join(read)}]) - REJECTED")
+                return False
+
+            nextState, write, move = moves[0]
+            self.tape[self.head] = write
+            if move == "SL":
+                self.head -= 1
+            elif move == "SR":
+                self.head += 1
+
+            if self.head < 0:
+                self.tape.insert(0, blankColumn)
+                self.head = 0
+            elif self.head == len(self.tape):
+                self.tape.append(blankColumn)
+
+            self.tapeHead = nextState
+            steps += 1
+            if show:
+                print(f"Step {steps}: {formatDelta(state.name, read, nextState.name, write, move)}")
+                self.showTape()
+
+        print(f"Reached final state {self.tapeHead.name} - ACCEPTED")
+        return True
