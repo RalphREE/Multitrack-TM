@@ -13,13 +13,11 @@ class RunEngineTests(unittest.TestCase):
         # Start at the edge of a one-column tape so a single shift tests growth.
         self.tm.loadTape = Mock()
         self.tm.tape = [("0", "1")]
-        self.tm.head = 0
         self.tm.tapeHead = self.start
-        self.start.delta = Mock()
+        self.start.delta = Mock(return_value=[])
         self.tm.showTape = Mock()
-        self.output = StringIO()
-        capture = patch("sys.stdout", self.output)
-        capture.start()
+        capture = patch("sys.stdout", new_callable=StringIO)
+        self.output = capture.start()
         self.addCleanup(capture.stop)
 
     def test_shift_left_grows_tape_and_traces_updated_configuration(self):
@@ -51,7 +49,6 @@ class RunEngineTests(unittest.TestCase):
         self.assertEqual(self.output.getvalue().strip(), "Reached final state qf - ACCEPTED")
 
     def test_missing_move_rejects_without_changing_configuration(self):
-        self.start.delta.return_value = []
         self.assertFalse(self.tm.deltaHat("0|1"))
         self.assertEqual(self.tm.tape, [("0", "1")])
         self.assertEqual(self.tm.head, 0)
