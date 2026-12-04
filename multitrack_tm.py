@@ -163,7 +163,8 @@ class MultiTrackTM:
                      Surrounding whitespace is ignored on each track. Invalid
                      track counts, lengths, or symbols raise ValueError.
         show:        print each step: the δ line used (formatDelta), then showTape()
-        maxSteps:    stop and reject if the machine runs this long
+        maxSteps:    maximum transitions to execute; reaching a final state
+                     on the last allowed transition still accepts
 
         Loop: read the column under the head -> delta -> write the column ->
         shift SL/SR/S -> add a blank cell if the head walks off either end ->
@@ -180,8 +181,42 @@ class MultiTrackTM:
         When it stops, print one of:
             No move for δ(q1, [B, B, B]) - REJECTED
             Reached final state qf - ACCEPTED
+            Step limit reached (10000) - REJECTED
         """
         # Owner: John
         self.loadTape(self._parseInput(inputString))
-        # TODO: run the machine
-        raise NotImplementedError
+        blankColumn = (self.blank,) * self.tracks
+        steps = 0
+
+        while self.tapeHead.name not in self.f:
+            if steps >= maxSteps:
+                print(f"Step limit reached ({maxSteps}) - REJECTED")
+                return False
+
+            state = self.tapeHead
+            read = self.tape[self.head]
+            moves = state.delta(read)
+            if not moves:
+                print(f"No move for δ({state.name}, [{', '.join(read)}]) - REJECTED")
+                return False
+
+            nextState, write, move = moves[0]
+            self.tape[self.head] = write
+            if move == "SL":
+                if self.head == 0:
+                    self.tape.insert(0, blankColumn)
+                else:
+                    self.head -= 1
+            elif move == "SR":
+                self.head += 1
+                if self.head == len(self.tape):
+                    self.tape.append(blankColumn)
+
+            self.tapeHead = nextState
+            steps += 1
+            if show:
+                print(f"Step {steps}: {formatDelta(state.name, read, nextState.name, write, move)}")
+                self.showTape()
+
+        print(f"Reached final state {self.tapeHead.name} - ACCEPTED")
+        return True
