@@ -144,19 +144,24 @@ class MultiTrackTM:
         raise NotImplementedError
 
     def _parseInput(self, inputString):
-        trackStrings = inputString.split("|")
+        trackStrings = [track.strip() for track in inputString.split("|")]
         if len(trackStrings) != self.tracks:
             raise ValueError(f"Expected {self.tracks} tracks, got {len(trackStrings)}.")
         if len({len(track) for track in trackStrings}) != 1:
             raise ValueError("All tracks must have the same length.")
+        allowedSymbols = set(self.sigma + [self.blank])
+        for trackNumber, track in enumerate(trackStrings, start=1):
+            for symbol in track:
+                if symbol not in allowedSymbols:
+                    raise ValueError(f"Invalid symbol {symbol!r} on track {trackNumber}.")
         return trackStrings
 
     def deltaHat(self, inputString, show=False, maxSteps=10000):
         """Run the machine. True = accept, False = reject.
 
-        inputString: tracks joined by '|', all the same length,
-                     e.g. 'B1011+|+0110=|BBBBBB'. Invalid track counts or lengths
-                     raise ValueError.
+        inputString: tracks joined by '|', e.g. 'B1011+|+0110=|BBBBBB'.
+                     Surrounding whitespace is ignored on each track. Invalid
+                     track counts, lengths, or symbols raise ValueError.
         show:        print each step: the δ line used (formatDelta), then showTape()
         maxSteps:    stop and reject if the machine runs this long
 
