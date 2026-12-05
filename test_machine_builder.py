@@ -37,7 +37,8 @@ class MachineBuilderTests(unittest.TestCase):
         })
         self.assertEqual(start, "q0")
         self.assertEqual(list(purposes), ["q0", "q1", "q2"])
-        self.assertEqual(len(rules), 15)
+        self.assertEqual(len(rules), 16)
+        self.assertIn(("q0", ("B", "+", "B"), "q0", ("B", "+", "B"), "SR"), rules)
         self.assertEqual(rules[-1], ("q2", ("B", "+", "B"), "qf", ("B", "+", "1"), "SR"))
 
     def test_parses_both_notations_and_ignores_comments(self):
