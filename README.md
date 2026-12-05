@@ -16,6 +16,7 @@ python main.py machines/addition.txt
 ```
 
 Input is one string per track, joined by `|`, all the same length, e.g. `B1011+|+0110=|BBBBBB`.
+Enter `y` to trace the run or press Enter to skip the trace. The program prints the result and final tape after each run. Press Ctrl+C to quit.
 
 ## Machine file format
 
@@ -41,11 +42,11 @@ Moves: `SL` (shift left), `SR` (shift right), `S` (stay). `d(` works in place of
 The program prints in module notation too: the Purpose list, each state's δ lines, and with step-by-step on, the δ line used at each step followed by the tracks stacked with the head marker.
 
 ```
-Step 1: δ(q0, [1, 0, B]) = (q0, [1, 0, B], SR)
+Step 1: δ(q0, [B, +, B]) = (q0, [B, +, B], SR)
 Track 1:  B  B  B  1  0  1  1  +  B  B
 Track 2:  B  B  +  0  1  1  0  =  B  B
 Track 3:  B  B  B  B  B  B  B  B  B  B
-                      ^ q0
+                   ^ q0
 ```
 
 ## Team
