@@ -161,11 +161,13 @@ class MultiTrackTM:
 
         Return True on reaching a final state, even on the last allowed step.
         Return False if no move exists or maxSteps is exhausted.
-        Invalid input raises ValueError. With show=True, print each transition
-        and the resulting tape. Print the reason for halting on every run.
+        Invalid input raises ValueError. With show=True, print the starting tape,
+        then each transition and its resulting tape. Print the reason for halting.
         """
         # Owner: John
         self.loadTape(self._parseInput(inputString))
+        if show:
+            self.showTape()
         blankColumn = (self.blank,) * self.tracks
         steps = 0
 

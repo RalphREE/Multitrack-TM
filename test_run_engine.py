@@ -31,6 +31,7 @@ class RunEngineTests(unittest.TestCase):
         self.assertEqual(self.tm.tape, [("_", "_"), ("1", "0")])
         self.assertEqual(self.tm.head, 0)
         self.assertEqual(self.output.getvalue().splitlines(), [
+            "('0', '1') q0",
             "Step 1: δ(q0, [0, 1]) = (qf, [1, 0], SL)",
             "('_', '_') qf",
             "Reached final state qf - ACCEPTED",
