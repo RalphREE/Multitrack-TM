@@ -186,12 +186,13 @@ class MultiTrackTM:
         """
         # Owner: Ralph
         width = max(len(symbol) for column in self.tape for symbol in column)
+        labelWidth = len(f"Track {self.tracks}:")   # widest label, so 10+ tracks line up
         for track in range(self.tracks):
+            label = f"Track {track + 1}:"
             cells = "".join(f"  {column[track]:<{width}}" for column in self.tape)
-            print(f"Track {track + 1}:{cells}")
-        label = len(f"Track {self.tracks}:")
+            print(f"{label:<{labelWidth}}{cells}")
         stateName = self.tapeHead.name if self.tapeHead else "-"
-        print(" " * (label + self.head * (width + 2) + 2) + f"^ {stateName}")
+        print(" " * (labelWidth + self.head * (width + 2) + 2) + f"^ {stateName}")
 
     def deltaHat(self, inputString, show=False, maxSteps=10000):
         """Run the machine. True = accept, False = reject.

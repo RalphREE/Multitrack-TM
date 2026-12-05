@@ -94,6 +94,15 @@ class TapeTests(unittest.TestCase):
             "                ^ q0\n",
         )
 
+    def test_show_tape_lines_up_with_ten_or_more_tracks(self):
+        tm, _ = captured(MultiTrackTM, [State("q0")], [], ["1"], 10)
+        tm.loadTape(["1"] * 10)
+        _, printed = captured(tm.showTape)
+        lines = printed.splitlines()
+        firstInput = {line.index("1", len("Track 10:")) for line in lines[:10]}
+        self.assertEqual(len(firstInput), 1)                 # same column on every track
+        self.assertEqual(lines[10].index("^"), firstInput.pop())
+
     def test_show_transitions_matches_module_layout(self):
         _, printed = captured(self.tm.showTransitions)
         self.assertEqual(
