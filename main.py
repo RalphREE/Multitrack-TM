@@ -152,13 +152,31 @@ def main():
     # Owner: John
     sys.stdout.reconfigure(encoding="utf-8")   # Windows console cannot print δ otherwise
     if len(sys.argv) != 2:
-        print("Usage: python main.py <machine file>")
-        return
-    tm = loadMachine(sys.argv[1])
-    # TODO: tm.showTransitions() first, so the machine prints like the slides.
-    # TODO: loop: ask for input (tracks joined by '|'), ask whether to show steps,
-    #       call tm.deltaHat(...) and print ACCEPTED / REJECTED and the final tape.
+        print("Usage: python main.py <machine file>", file=sys.stderr)
+        return 2
+    try:
+        tm = loadMachine(sys.argv[1])
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+
+    tm.showTransitions()
+    print(f"\nSeparate the {tm.tracks} tape track(s) with '|'. Press Ctrl+C to quit.")
+    try:
+        while True:
+            tapeInput = input("\nTape input: ")
+            show = input("Show steps? [y/N] ").strip().lower() in ("y", "yes")
+            try:
+                tm.deltaHat(tapeInput, show=show)
+            except ValueError as error:
+                print(f"Invalid input: {error}")
+                continue
+            print("Final tape:")
+            tm.showTape()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
