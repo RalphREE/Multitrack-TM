@@ -52,4 +52,4 @@ Track 3:  B  B  B  B  B  B  B  B  B  B
 ## Team
 
 - Ralph Ryan Escabarte
-- John Matthew Fallarme ([@Matty05](https://github.com/Matty05))
+- John Matthew Fallarme ([@Matty-05](https://github.com/Matty-05))
