@@ -43,15 +43,17 @@ class State:
         # {(X1, ..., Xk): [(nextState, (Y1, ..., Yk), move)]}
         self.next = {}
 
-    def setNext(self, symbols, moves):
-        """Set the move(s) for reading the column `symbols`.
+    def setNext(self, transitions):
+        """Set the next move(s) of this state for each column it can read.
 
-        symbols: list/tuple of k track symbols, e.g. ['0', '1', 'B']
-        moves:   list of (State, [Y1, ..., Yk], 'SL' | 'SR' | 'S')
+        transitions: {column: [(State, written column, move)]}, e.g.
+            {('1', '1', 'B'): [(q2, ('1', '1', '0'), 'SL')]}
+        A column is k track symbols; the move is 'SL', 'SR' or 'S'.
         """
-        self.next[tuple(symbols)] = [
-            (nextState, tuple(write), move) for nextState, write, move in moves
-        ]
+        for symbols, moves in transitions.items():
+            self.next[tuple(symbols)] = [
+                (nextState, tuple(write), move) for nextState, write, move in moves
+            ]
 
     def delta(self, symbols):
         """Return the list of moves for this column, or [] if there is none.

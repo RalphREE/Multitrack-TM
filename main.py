@@ -140,7 +140,7 @@ def loadMachine(path):
 
     states = {name: State(name, purpose) for name, purpose in purposes.items()}
     for source, read, target, write, move in rules:
-        states[source].setNext(read, [(states[target], write, move)])
+        states[source].setNext({read: [(states[target], write, move)]})
 
     return MultiTrackTM(
         list(states.values()), header["final"], sigma=header["sigma"],
