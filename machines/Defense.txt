@@ -1,0 +1,27 @@
+# Defense machine: replace every ___ with your answer, then run:
+#     python main.py machines/Defense.txt
+# Copy a δ line once for every rule you need. Delete lines you don't use.
+# Each [ ] holds one symbol per track, so it must match "tracks":
+#     tracks: 2  ->  δ(q0, [___, ___]) = (___, [___, ___], ___)
+#     tracks: 3  ->  δ(q0, [___, ___, ___]) = (___, [___, ___, ___], ___)
+# The move is SL, SR or S. Add or remove states (q3, q4, ...) as needed.
+# 'd(' works in place of 'δ(', and '-' works in place of '–'.
+
+tracks: ___
+sigma: ___
+blank: B
+final: qf
+
+Purpose:
+q0 (start state) – ___
+q1 – ___
+q2 – ___
+
+δ(q0, [___, ___, ___]) = (___, [___, ___, ___], ___)
+δ(q0, [___, ___, ___]) = (___, [___, ___, ___], ___)
+
+δ(q1, [___, ___, ___]) = (___, [___, ___, ___], ___)
+δ(q1, [___, ___, ___]) = (___, [___, ___, ___], ___)
+
+δ(q2, [___, ___, ___]) = (___, [___, ___, ___], ___)
+δ(q2, [___, ___, ___]) = (___, [___, ___, ___], ___)

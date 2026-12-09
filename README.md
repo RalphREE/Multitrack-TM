@@ -7,7 +7,7 @@ Code Implementation of Multitrack TM (CMSC 141 Final Project, item XI).
 | --- | --- |
 | `multitrack_tm.py` | `State` and `MultiTrackTM` classes |
 | `main.py` | Builds a machine from a text file and runs it on input |
-| `machines/` | Machine files, one per problem |
+| `machines/` | Machine files, one per problem. `Defense.txt` is a blank template to fill in |
 
 ## Run
 
