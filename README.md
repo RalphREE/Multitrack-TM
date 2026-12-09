@@ -7,7 +7,8 @@ Code Implementation of Multitrack TM (CMSC 141 Final Project, item XI).
 | --- | --- |
 | `multitrack_tm.py` | `State` and `MultiTrackTM` classes |
 | `main.py` | Builds a machine from a text file and runs it on input |
-| `machines/` | Machine files, one per problem |
+| `machines/` | Machine files, one per problem. `Defense.txt` is a blank template to fill in |
+| `tests/` | Two checks that the program adds the module example, 1011 + 0110 = 10001 |
 
 ## Run
 
@@ -17,6 +18,11 @@ python main.py machines/addition.txt
 
 Input is one string per track, joined by `|`, all the same length, e.g. `B1011+|+0110=|BBBBBB`.
 Enter `y` to trace the run or press Enter to skip the trace. The program prints the result and final tape after each run. Press Ctrl+C to quit.
+To run the tests:
+
+```
+python -m unittest
+```
 
 ## Machine file format
 
