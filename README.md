@@ -3,11 +3,11 @@ Code Implementation of Multitrack TM (CMSC 141 Final Project, item XI).
 
 ## Files
 
-| File | What it holds | Owner |
-| --- | --- | --- |
-| `multitrack_tm.py` | `State` and `MultiTrackTM` classes | Ralph (State, setup, tape) · John (`deltaHat`) |
-| `main.py` | Builds a machine from a text file and runs it on input | John |
-| `machines/` | Machine files, one per problem | Both |
+| File | What it holds |
+| --- | --- |
+| `multitrack_tm.py` | `State` and `MultiTrackTM` classes |
+| `main.py` | Builds a machine from a text file and runs it on input |
+| `machines/` | Machine files, one per problem |
 
 ## Run
 
