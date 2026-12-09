@@ -38,7 +38,6 @@ class State:
     """A state and its row of the transition table."""
 
     def __init__(self, name, purpose=""):
-        # Owner: Ralph
         self.name = name
         self.purpose = purpose   # e.g. 'adds the two symbols (without carry)'
         # {(X1, ..., Xk): [(nextState, (Y1, ..., Yk), move)]}
@@ -50,7 +49,6 @@ class State:
         symbols: list/tuple of k track symbols, e.g. ['0', '1', 'B']
         moves:   list of (State, [Y1, ..., Yk], 'SL' | 'SR' | 'S')
         """
-        # Owner: Ralph
         self.next[tuple(symbols)] = [
             (nextState, tuple(write), move) for nextState, write, move in moves
         ]
@@ -60,7 +58,6 @@ class State:
 
         Returns a list so NTM-style machines can reuse this class.
         """
-        # Owner: Ralph
         return self.next.get(tuple(symbols), [])
 
     def __repr__(self):
@@ -77,7 +74,6 @@ class MultiTrackTM:
         sigma:  list of tape symbols (default ['0', '1']); blank is added on top
         tracks: number of tracks k
         """
-        # Owner: Ralph
         self.q = deepcopy(q)
         self.f = list(f)
         self.sigma = list(sigma) if sigma is not None else ["0", "1"]
@@ -96,7 +92,6 @@ class MultiTrackTM:
         Error lines quote the transition in module notation, e.g.
             Error: δ(q0, [0, 2, B]) = (q0, [0, 2, B], SR) - '2' is not in sigma
         """
-        # Owner: Ralph
         symbols = set(self.sigma) | {self.blank}
         names = {state.name for state in self.q}
         valid = True
@@ -140,7 +135,6 @@ class MultiTrackTM:
 
         Final states with no purpose and no moves are left out.
         """
-        # Owner: Ralph
         def purposeLine(state):
             start = " (start state)" if state is self.q[0] else ""
             return f"{state.name}{start} – {state.purpose}"
@@ -168,7 +162,6 @@ class MultiTrackTM:
         Builds one k-tuple per cell, pads two blank cells on each end,
         puts the head on the first input cell and tapeHead on q[0].
         """
-        # Owner: Ralph
         blankColumn = (self.blank,) * self.tracks
         cells = [tuple(column) for column in zip(*trackStrings)]
         self.tape = [blankColumn] * 2 + cells + [blankColumn] * 2
@@ -184,7 +177,6 @@ class MultiTrackTM:
             Track 3:  B  B  B  B  B  B  B  B  B  B
                                ^ q0
         """
-        # Owner: Ralph
         width = max(len(symbol) for column in self.tape for symbol in column)
         labelWidth = len(f"Track {self.tracks}:")   # widest label, so 10+ tracks line up
         for track in range(self.tracks):
@@ -215,7 +207,6 @@ class MultiTrackTM:
         Invalid input raises ValueError. With show=True, print the starting tape,
         then each transition and its resulting tape. Print the reason for halting.
         """
-        # Owner: John
         self.loadTape(self._parseInput(inputString))
         if show:
             self.showTape()

@@ -149,7 +149,6 @@ def loadMachine(path):
 
 
 def main():
-    # Owner: John
     sys.stdout.reconfigure(encoding="utf-8")   # Windows console cannot print δ otherwise
     if len(sys.argv) != 2:
         print("Usage: python main.py <machine file>", file=sys.stderr)
